@@ -1,13 +1,14 @@
 :root {
-  --color-burgundy: #711A42;
-  --color-wine: #54102F;
-  --color-gold: #C9A15A;
-  --color-gold-soft: rgba(201, 161, 90, 0.16);
-  --color-ivory: #FAF8F5;
+  --color-burgundy: #741B43;
+  --color-wine: #55102F;
+  --color-gold: #C8A45D;
+  --color-gold-soft: rgba(200, 164, 93, 0.16);
+  --color-ivory: #FAF8F3;
   --color-white: #FFFFFF;
-  --color-text: #292329;
-  --color-text-secondary: #827780;
-  --color-border: #EAE4E7;
+  --color-soft-burgundy: #F5E9EE;
+  --color-text: #30262B;
+  --color-text-secondary: #82777B;
+  --color-border: #E9E2E4;
   --color-success: #56866D;
   --color-success-bg: rgba(86, 134, 109, 0.12);
   --color-warning: #B47B2B;
@@ -418,6 +419,22 @@ textarea {
 .btn-icon.danger:hover {
   color: var(--color-danger);
   border-color: var(--color-danger);
+}
+
+.btn-whatsapp {
+  color: #25D366;
+  border-color: var(--color-border);
+}
+
+.btn-whatsapp:hover:not(:disabled) {
+  color: #1DA851;
+  border-color: #25D366;
+  background-color: rgba(37, 211, 102, 0.08);
+}
+
+.btn-whatsapp:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
 }
 
 /* Filters & Form Inputs */

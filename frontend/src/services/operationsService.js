@@ -29,3 +29,8 @@ export const updateOrderStatus = async (id, status) => {
   const { data } = await api.put(`/orders/${id}/status`, { status });
   return data;
 };
+
+export const fetchReviews = async (params = {}) => {
+  const { data } = await api.get('/reviews', { params });
+  return data;
+};

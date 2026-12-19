@@ -4,31 +4,30 @@ import {
   LayoutDashboard,
   Scissors,
   Image,
-  MessageSquare,
-  Calendar,
   ShoppingBag,
+  Star,
   LogOut,
   Menu,
   X,
 } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
+import FloatingWhatsApp from '../components/FloatingWhatsApp';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/services', label: 'Services', icon: Scissors },
   { to: '/gallery', label: 'Design Gallery', icon: Image },
-  { to: '/enquiries', label: 'Enquiries', icon: MessageSquare },
-  { to: '/appointments', label: 'Appointments', icon: Calendar },
   { to: '/orders', label: 'Orders', icon: ShoppingBag },
+  { to: '/reviews', label: 'Reviews', icon: Star },
 ];
 
 const PAGE_TITLES = {
   '/': 'Dashboard',
+  '/dashboard': 'Dashboard',
   '/services': 'Manage Services',
   '/gallery': 'Design Gallery',
-  '/enquiries': 'Enquiries',
-  '/appointments': 'Appointments',
   '/orders': 'Orders',
+  '/reviews': 'Customer Reviews',
 };
 
 const AdminLayout = () => {
@@ -130,6 +129,8 @@ const AdminLayout = () => {
           <Outlet />
         </main>
       </div>
+
+      <FloatingWhatsApp />
     </div>
   );
 };

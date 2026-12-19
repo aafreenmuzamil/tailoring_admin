@@ -8,6 +8,14 @@ const api = axios.create({
 api.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (!error.response) {
+      return Promise.reject(
+        new Error(
+          'Unable to connect to the NiNila server. Please ensure the backend server is running on port 5000.'
+        )
+      );
+    }
+
     const message =
       error.response?.data?.message ||
       error.message ||

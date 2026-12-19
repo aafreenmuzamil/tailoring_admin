@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Before Nine — Risograph Print Series</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400&family=Space+Mono:wght@400;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-left">
+      <span class="series-tag">EDITION OF 50 · RISOGRAPH</span>
+      <h1 class="series-title">Before Nine</h1>
+    </div>
+    <div class="header-clock" aria-live="polite">
+      <span class="clock-label">MORNING</span>
+      <span class="clock-time" id="clockDisplay">07:00</span>
+    </div>
+  </header>
+
+  <main class="rail-viewport" id="railViewport">
+    <div class="rail-track" id="railTrack">
+      <!-- Cards are rendered and looped by script.js -->
+    </div>
+  </main>
+
+  <footer class="timeline-bar">
+    <div class="timeline-meta">
+      <span>07:00</span>
+      <span class="timeline-hint">Scroll or drag anywhere · Click timeline to jump</span>
+      <span>09:00</span>
+    </div>
+    <div class="timeline-track" id="timelineTrack" role="slider" aria-label="Morning timeline from 07:00 to 09:00" aria-valuemin="0" aria-valuemax="120" aria-valuenow="0" tabindex="0">
+      <div class="timeline-ticks" id="timelineTicks"></div>
+      <div class="timeline-thumb" id="timelineThumb"></div>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

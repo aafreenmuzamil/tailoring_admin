@@ -25,3 +25,19 @@ export const formatCurrency = (value) => {
   if (value === null || value === undefined || value === '') return '—';
   return `₹${Number(value).toLocaleString('en-IN')}`;
 };
+
+export const getWhatsAppUrl = (phone) => {
+  if (!phone) return null;
+  let digits = String(phone).replace(/\D/g, '');
+  if (!digits) return null;
+  if (digits.length === 11 && digits.startsWith('0')) {
+    digits = digits.slice(1);
+  }
+  if (digits.length === 10) {
+    digits = `91${digits}`;
+  }
+  if (digits.length < 11 || digits.length > 15) {
+    return null;
+  }
+  return `https://wa.me/${digits}`;
+};

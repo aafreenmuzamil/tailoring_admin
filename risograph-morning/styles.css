@@ -1,0 +1,251 @@
+:root {
+  --paper: #F4EFE6;
+  --paper-card: #FAF7F0;
+  --ink: #1B1A18;
+  --ink-muted: #706B63;
+  --rule: #DCD5C7;
+  --font-serif: 'Cormorant Garamond', Georgia, serif;
+  --font-mono: 'Space Mono', monospace;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-mono);
+  -webkit-font-smoothing: antialiased;
+  user-select: none;
+}
+
+/* Header */
+.site-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 20;
+  padding: 24px 36px;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  pointer-events: none;
+}
+
+.series-tag {
+  display: block;
+  font-size: 10px;
+  letter-spacing: 0.16em;
+  color: var(--ink-muted);
+  margin-bottom: 4px;
+}
+
+.series-title {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-size: clamp(28px, 3.2vw, 40px);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.header-clock {
+  text-align: right;
+  border: 1px solid var(--rule);
+  background-color: var(--paper);
+  padding: 10px 16px;
+}
+
+.clock-label {
+  display: block;
+  font-size: 9px;
+  letter-spacing: 0.18em;
+  color: var(--ink-muted);
+}
+
+.clock-time {
+  font-size: clamp(22px, 2.4vw, 30px);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+/* Endless Rail */
+.rail-viewport {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  cursor: grab;
+  overflow: hidden;
+}
+
+.rail-viewport:active {
+  cursor: grabbing;
+}
+
+.rail-track {
+  display: flex;
+  align-items: center;
+  gap: 56px;
+  padding-left: 12vw;
+  will-change: transform;
+}
+
+/* Print Card — zero shadows, physical paper feel */
+.print-card {
+  position: relative;
+  flex: 0 0 auto;
+  width: clamp(280px, 28vw, 380px);
+  background-color: var(--paper-card);
+  border: 1px solid var(--rule);
+  padding: 20px;
+  transform-origin: center center;
+  transition: border-color 0.25s ease;
+  overflow: hidden;
+}
+
+.print-card:hover {
+  border-color: var(--ink);
+}
+
+/* Soft paper sheen on hover */
+.print-card::after {
+  content: '';
+  position: absolute;
+  inset: -40%;
+  background: linear-gradient(
+    115deg,
+    transparent 38%,
+    rgba(255, 255, 255, 0.45) 50%,
+    transparent 62%
+  );
+  transform: translateX(-100%);
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+}
+
+.print-card:hover::after {
+  transform: translateX(100%);
+}
+
+.print-art {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border: 1px solid var(--rule);
+  margin-bottom: 16px;
+  overflow: hidden;
+  background-color: var(--paper);
+}
+
+.print-art svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.print-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-bottom: 6px;
+}
+
+.print-title {
+  margin: 0 0 6px;
+  font-family: var(--font-serif);
+  font-size: 26px;
+  font-weight: 500;
+  line-height: 1.1;
+}
+
+.print-note {
+  margin: 0;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--ink-muted);
+}
+
+/* Bottom Timeline */
+.timeline-bar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+  padding: 16px 36px 24px;
+  background-color: var(--paper);
+  border-top: 1px solid var(--rule);
+}
+
+.timeline-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--ink-muted);
+  margin-bottom: 10px;
+}
+
+.timeline-track {
+  position: relative;
+  height: 28px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+}
+
+.timeline-ticks {
+  width: 100%;
+  height: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+}
+
+.tick {
+  width: 1px;
+  height: 6px;
+  background-color: var(--rule);
+}
+
+.tick.major {
+  height: 14px;
+  background-color: var(--ink-muted);
+}
+
+.timeline-thumb {
+  position: absolute;
+  top: 50%;
+  left: 0%;
+  width: 12px;
+  height: 24px;
+  background-color: var(--ink);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+}
+
+@media (max-width: 768px) {
+  .site-header {
+    padding: 16px 20px;
+  }
+  .timeline-bar {
+    padding: 12px 20px 18px;
+  }
+  .timeline-hint {
+    display: none;
+  }
+  .rail-track {
+    gap: 28px;
+  }
+}

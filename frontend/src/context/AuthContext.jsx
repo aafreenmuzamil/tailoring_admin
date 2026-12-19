@@ -1,5 +1,10 @@
 import { createContext, useContext, useEffect, useState } from 'react';
-import { fetchCurrentAdmin, loginAdmin, logoutAdmin } from '../services/authService';
+import {
+  fetchCurrentAdmin,
+  loginAdmin,
+  logoutAdmin,
+  registerFirstAdmin,
+} from '../services/authService';
 
 const AuthContext = createContext(null);
 
@@ -31,6 +36,12 @@ export const AuthProvider = ({ children }) => {
     return res.data;
   };
 
+  const register = async (payload) => {
+    const res = await registerFirstAdmin(payload);
+    setAdmin(res.data);
+    return res.data;
+  };
+
   const logout = async () => {
     try {
       await logoutAdmin();
@@ -40,7 +51,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ admin, loading, login, logout }}>
+    <AuthContext.Provider value={{ admin, loading, login, register, logout }}>
       {children}
     </AuthContext.Provider>
   );

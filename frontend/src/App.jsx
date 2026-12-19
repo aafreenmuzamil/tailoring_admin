@@ -7,9 +7,8 @@ import LoginPage from './pages/LoginPage';
 import DashboardPage from './pages/DashboardPage';
 import ServicesPage from './pages/ServicesPage';
 import GalleryPage from './pages/GalleryPage';
-import EnquiriesPage from './pages/EnquiriesPage';
-import AppointmentsPage from './pages/AppointmentsPage';
 import OrdersPage from './pages/OrdersPage';
+import ReviewsPage from './pages/ReviewsPage';
 
 const App = () => {
   return (
@@ -22,11 +21,11 @@ const App = () => {
             <Route element={<ProtectedRoute />}>
               <Route element={<AdminLayout />}>
                 <Route path="/" element={<DashboardPage />} />
+                <Route path="/dashboard" element={<DashboardPage />} />
                 <Route path="/services" element={<ServicesPage />} />
                 <Route path="/gallery" element={<GalleryPage />} />
-                <Route path="/enquiries" element={<EnquiriesPage />} />
-                <Route path="/appointments" element={<AppointmentsPage />} />
                 <Route path="/orders" element={<OrdersPage />} />
+                <Route path="/reviews" element={<ReviewsPage />} />
               </Route>
             </Route>
 
