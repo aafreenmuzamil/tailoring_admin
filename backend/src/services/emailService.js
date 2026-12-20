@@ -2,19 +2,21 @@ import nodemailer from 'nodemailer';
 import { ApiError } from '../middleware/errorHandler.js';
 
 const getTransporter = () => {
-  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
-  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
+  const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
+  const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
+  const { SMTP_USER, SMTP_PASS } = process.env;
+
+  if (!SMTP_USER || !SMTP_PASS) {
     throw new ApiError(
       503,
-      'Email service is not configured. Please contact the administrator.'
+      'Email service is not configured. Please set SMTP_USER and SMTP_PASS.'
     );
   }
 
-  const port = Number(SMTP_PORT);
   return nodemailer.createTransport({
     host: SMTP_HOST,
-    port,
-    secure: port === 465,
+    port: SMTP_PORT,
+    secure: SMTP_PORT === 465,
     auth: {
       user: SMTP_USER,
       pass: SMTP_PASS,
@@ -28,14 +30,20 @@ export const sendOtpEmail = async ({ to, otp, purpose }) => {
 
   const isReset = purpose === 'reset';
   const subject = isReset
-    ? 'NiNila – Password Reset Verification'
+    ? 'NiNila – Password Reset Verification Code'
     : 'NiNila – Verify Your Admin Account';
   const heading = isReset
     ? 'Password Reset Verification'
     : 'Admin Account Verification';
   const intro = isReset
-    ? 'We received a request to reset your NiNila Admin Portal password. Use the 4-digit verification code below:'
-    : 'Welcome to NiNila – Tailoring & Designs. Use the 4-digit verification code below to activate your admin account:';
+    ? 'Your password reset verification code is:'
+    : 'Welcome to NiNila – Tailoring & Designs. Your verification code is:';
+
+  const text = `${
+    isReset
+      ? 'Your password reset verification code is:'
+      : 'Your NiNila verification code is:'
+  } ${otp}\n\nThis code expires in 5 minutes.\nDo not share this code with anyone.`;
 
   const html = `
     <div style="background-color:#FAF8F3;padding:32px 16px;font-family:Georgia,serif;color:#30262B;">
@@ -66,14 +74,20 @@ export const sendOtpEmail = async ({ to, otp, purpose }) => {
   `;
 
   try {
+    await transporter.verify();
     await transporter.sendMail({
       from,
       to,
       subject,
+      text,
       html,
     });
   } catch (err) {
-    console.error('[SMTP Delivery Error]', err.message);
+    console.error('[SMTP Delivery Error]', {
+      code: err.code,
+      responseCode: err.responseCode,
+      message: err.message,
+    });
     throw new ApiError(
       502,
       'Unable to send verification email at this moment. Please try again later.'
