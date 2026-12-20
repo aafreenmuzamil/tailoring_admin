@@ -7,8 +7,28 @@ export const ensureDatabaseInitialized = async () => {
       name VARCHAR(120) NOT NULL,
       email VARCHAR(255) NOT NULL UNIQUE,
       password_hash TEXT NOT NULL,
+      is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+      role VARCHAR(50) NOT NULL DEFAULT 'admin',
+      token_version INTEGER NOT NULL DEFAULT 0,
       created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW(),
       CONSTRAINT chk_admins_email_format CHECK (email ~* '^[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\\.[A-Za-z]{2,}$')
+    );
+
+    ALTER TABLE admins
+      ADD COLUMN IF NOT EXISTS is_verified BOOLEAN NOT NULL DEFAULT TRUE,
+      ADD COLUMN IF NOT EXISTS role VARCHAR(50) NOT NULL DEFAULT 'admin',
+      ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0;
+
+    CREATE TABLE IF NOT EXISTS auth_otps (
+      id SERIAL PRIMARY KEY,
+      email VARCHAR(255) NOT NULL,
+      purpose VARCHAR(30) NOT NULL CHECK (purpose IN ('register', 'reset')),
+      otp_hash TEXT NOT NULL,
+      expires_at TIMESTAMP WITH TIME ZONE NOT NULL,
+      attempts INTEGER NOT NULL DEFAULT 0,
+      verified_at TIMESTAMP WITH TIME ZONE,
+      used_at TIMESTAMP WITH TIME ZONE,
+      created_at TIMESTAMP WITH TIME ZONE NOT NULL DEFAULT NOW()
     );
 
     CREATE TABLE IF NOT EXISTS services (

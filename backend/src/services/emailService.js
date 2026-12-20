@@ -1,0 +1,82 @@
+import nodemailer from 'nodemailer';
+import { ApiError } from '../middleware/errorHandler.js';
+
+const getTransporter = () => {
+  const { SMTP_HOST, SMTP_PORT, SMTP_USER, SMTP_PASS } = process.env;
+  if (!SMTP_HOST || !SMTP_PORT || !SMTP_USER || !SMTP_PASS) {
+    throw new ApiError(
+      503,
+      'Email service is not configured. Please contact the administrator.'
+    );
+  }
+
+  const port = Number(SMTP_PORT);
+  return nodemailer.createTransport({
+    host: SMTP_HOST,
+    port,
+    secure: port === 465,
+    auth: {
+      user: SMTP_USER,
+      pass: SMTP_PASS,
+    },
+  });
+};
+
+export const sendOtpEmail = async ({ to, otp, purpose }) => {
+  const transporter = getTransporter();
+  const from = process.env.MAIL_FROM || process.env.SMTP_USER;
+
+  const isReset = purpose === 'reset';
+  const subject = isReset
+    ? 'NiNila – Password Reset Verification'
+    : 'NiNila – Verify Your Admin Account';
+  const heading = isReset
+    ? 'Password Reset Verification'
+    : 'Admin Account Verification';
+  const intro = isReset
+    ? 'We received a request to reset your NiNila Admin Portal password. Use the 4-digit verification code below:'
+    : 'Welcome to NiNila – Tailoring & Designs. Use the 4-digit verification code below to activate your admin account:';
+
+  const html = `
+    <div style="background-color:#FAF8F3;padding:32px 16px;font-family:Georgia,serif;color:#30262B;">
+      <div style="max-width:480px;margin:0 auto;background:#FFFFFF;border:1px solid #E9E2E4;border-radius:12px;padding:32px;">
+        <div style="text-align:center;margin-bottom:20px;">
+          <div style="font-size:28px;font-weight:700;color:#741B43;">NiNila</div>
+          <div style="font-size:11px;letter-spacing:2px;color:#C8A45D;font-family:Arial,sans-serif;text-transform:uppercase;margin-top:4px;">
+            Tailoring &amp; Designs
+          </div>
+        </div>
+        <h2 style="font-size:20px;margin:0 0 12px;color:#30262B;text-align:center;">${heading}</h2>
+        <p style="font-family:Arial,sans-serif;font-size:14px;line-height:1.6;color:#30262B;margin:0 0 20px;">
+          ${intro}
+        </p>
+        <div style="text-align:center;margin:24px 0;">
+          <span style="display:inline-block;padding:14px 28px;font-family:Arial,sans-serif;font-size:28px;font-weight:700;letter-spacing:10px;color:#741B43;background:#F5E9EE;border:1px solid #E9E2E4;border-radius:8px;">
+            ${otp}
+          </span>
+        </div>
+        <p style="font-family:Arial,sans-serif;font-size:13px;color:#82777B;margin:0 0 10px;text-align:center;">
+          This OTP expires in <strong>5 minutes</strong> and can only be used once.
+        </p>
+        <p style="font-family:Arial,sans-serif;font-size:12px;color:#A63A4B;margin:16px 0 0;text-align:center;">
+          Security Notice: Do not share this OTP with anyone.
+        </p>
+      </div>
+    </div>
+  `;
+
+  try {
+    await transporter.sendMail({
+      from,
+      to,
+      subject,
+      html,
+    });
+  } catch (err) {
+    console.error('[SMTP Delivery Error]', err.message);
+    throw new ApiError(
+      502,
+      'Unable to send verification email at this moment. Please try again later.'
+    );
+  }
+};

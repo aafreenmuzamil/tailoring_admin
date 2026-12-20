@@ -3,7 +3,7 @@ import {
   fetchCurrentAdmin,
   loginAdmin,
   logoutAdmin,
-  registerFirstAdmin,
+  verifyRegistrationOtp,
 } from '../services/authService';
 
 const AuthContext = createContext(null);
@@ -36,8 +36,8 @@ export const AuthProvider = ({ children }) => {
     return res.data;
   };
 
-  const register = async (payload) => {
-    const res = await registerFirstAdmin(payload);
+  const verifyRegistration = async (payload) => {
+    const res = await verifyRegistrationOtp(payload);
     setAdmin(res.data);
     return res.data;
   };
@@ -51,7 +51,7 @@ export const AuthProvider = ({ children }) => {
   };
 
   return (
-    <AuthContext.Provider value={{ admin, loading, login, register, logout }}>
+    <AuthContext.Provider value={{ admin, loading, login, verifyRegistration, logout }}>
       {children}
     </AuthContext.Provider>
   );
