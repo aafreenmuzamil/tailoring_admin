@@ -1,32 +1,21 @@
-import nodemailer from 'nodemailer';
+import { Resend } from 'resend';
 import { ApiError } from '../middleware/errorHandler.js';
 
-const getTransporter = () => {
-  const SMTP_HOST = process.env.SMTP_HOST || 'smtp.gmail.com';
-  const SMTP_PORT = Number(process.env.SMTP_PORT || 465);
-  const { SMTP_USER, SMTP_PASS } = process.env;
-
-  if (!SMTP_USER || !SMTP_PASS) {
+const getResendClient = () => {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  if (!apiKey) {
     throw new ApiError(
       503,
-      'Email service is not configured. Please set SMTP_USER and SMTP_PASS.'
+      'Email service is not configured. Please set RESEND_API_KEY.'
     );
   }
-
-  return nodemailer.createTransport({
-    host: SMTP_HOST,
-    port: SMTP_PORT,
-    secure: SMTP_PORT === 465,
-    auth: {
-      user: SMTP_USER,
-      pass: SMTP_PASS,
-    },
-  });
+  return new Resend(apiKey);
 };
 
-export const sendOtpEmail = async ({ to, otp, purpose }) => {
-  const transporter = getTransporter();
-  const from = process.env.MAIL_FROM || process.env.SMTP_USER;
+export const sendOtpEmail = async ({ to, otp, purpose, resendClient }) => {
+  const resend = resendClient || getResendClient();
+  const from =
+    process.env.RESEND_FROM?.trim() || 'NiNila Tailoring & Designs <onboarding@resend.dev>';
 
   const isReset = purpose === 'reset';
   const subject = isReset
@@ -74,18 +63,39 @@ export const sendOtpEmail = async ({ to, otp, purpose }) => {
   `;
 
   try {
-    await transporter.verify();
-    await transporter.sendMail({
+    const { data, error } = await resend.emails.send({
       from,
       to,
       subject,
       text,
       html,
     });
+
+    if (error) {
+      console.error('[Resend Delivery Error]', {
+        purpose,
+        to,
+        name: error.name,
+        message: error.message,
+      });
+      throw new ApiError(
+        502,
+        'Unable to send verification email at this moment. Please try again later.'
+      );
+    }
+
+    console.log('[Resend] Email dispatched', {
+      purpose,
+      to,
+      id: data?.id,
+    });
   } catch (err) {
-    console.error('[SMTP Delivery Error]', {
-      code: err.code,
-      responseCode: err.responseCode,
+    if (err instanceof ApiError) {
+      throw err;
+    }
+    console.error('[Resend Delivery Error]', {
+      purpose,
+      to,
       message: err.message,
     });
     throw new ApiError(
